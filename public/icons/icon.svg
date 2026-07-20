@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Hermes Profile Control">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a3a5c"/>
+      <stop offset="100%" stop-color="#0A1428"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#g)"/>
+  <path d="M256 56c-72 28-120 48-148 64v148c0 92 64 148 148 188 84-40 148-96 148-188V120c-28-16-76-36-148-64z" fill="#0d213f" stroke="#e8eef8" stroke-width="18"/>
+  <path d="M188 188h40v56h56v-56h40v136h-40v-52h-56v52h-40V188z" fill="#ffffff"/>
+</svg>

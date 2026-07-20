@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Profile Control" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Sign in to Hermes Profile Control" />
+  <title>Login · Profile Control</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+</head>
+<body class="login-body">
+  <form id="login" class="login-card" autocomplete="on">
+    <div class="brand center">
+      <span class="brand-mark brand-shield big" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 3.5l9.5 3.2v8.4c0 6.1-4 11.5-9.5 13.4C10.5 26.6 6.5 21.2 6.5 15.1V6.7L16 3.5z" fill="rgba(255,255,255,0.12)" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M12.2 11.2v9.6h2.1v-3.7h3.4v3.7h2.1v-9.6h-2.1v3.6h-3.4v-3.6h-2.1z" fill="currentColor"/>
+        </svg>
+      </span>
+      <div class="brand-title" style="justify-content:center">Hermes Profile Control <span class="v-badge">v1</span></div>
+      <div class="muted">Operator console · sign in with dashboard credentials</div>
+    </div>
+    <label>Username <input name="username" autocomplete="username" required /></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
+    <button class="btn primary block" type="submit">Continue</button>
+    <div id="err" class="err hide" role="alert"></div>
+  </form>
+  <script>
+    document.getElementById('login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const err = document.getElementById('err');
+      err.classList.add('hide');
+      try {
+        const r = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ username: fd.get('username'), password: fd.get('password') }),
+        });
+        if (!r.ok) throw new Error('Invalid credentials');
+        location.href = '/';
+      } catch (ex) {
+        err.textContent = ex.message || 'Login failed';
+        err.classList.remove('hide');
+      }
+    });
+  </script>
+</body>
+</html>

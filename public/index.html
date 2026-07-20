@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A1428" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Profile Control" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Live Hermes agent profile & capability control" />
+  <!-- Manifest is injected by app.js after auth (browser fetches link[rel=manifest] without cookies → 401 under dashboard gate) -->
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <title>Hermes Profile Control</title>
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <div id="app">
+    <!-- Navy sticky header -->
+    <header class="topbar">
+      <button id="btn-menu" class="icon-btn" aria-label="Open menu" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="brand">
+        <span class="brand-mark brand-shield" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 3.5l9.5 3.2v8.4c0 6.1-4 11.5-9.5 13.4C10.5 26.6 6.5 21.2 6.5 15.1V6.7L16 3.5z" fill="rgba(255,255,255,0.12)" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M12.2 11.2v9.6h2.1v-3.7h3.4v3.7h2.1v-9.6h-2.1v3.6h-3.4v-3.6h-2.1z" fill="currentColor"/>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-title">Hermes Profile Control <span class="v-badge" title="App version">v1</span></div>
+          <div class="brand-sub" id="scan-stamp">loading…</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-refresh" class="btn ghost" type="button" title="Rescan inventory">↻</button>
+        <button id="btn-install" class="btn primary hide" type="button">Install</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <!-- Sidebar: fleet groups + live inventory footer -->
+      <aside id="sidebar" class="sidebar" aria-label="Fleet">
+        <div class="side-head">
+          <div class="side-title">Fleet groups</div>
+          <button id="btn-add-label" class="btn tiny ghost" type="button">+ label</button>
+        </div>
+        <div id="side-groups" class="side-groups"></div>
+        <div class="side-foot">
+          <div class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M4 6.5h16v11H4z"/><path d="M8 6.5V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v1.5"/>
+              <path d="M8 12h8M8 15h5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="foot-title">Inventory live</div>
+            <div class="foot-sub" id="gateway-pill">gateway …</div>
+          </div>
+        </div>
+      </aside>
+      <div id="scrim" class="scrim" hidden></div>
+
+      <!-- Cream main -->
+      <main class="main">
+        <nav class="tabs" role="tablist" aria-label="Sections">
+          <button class="tab active" data-tab="overview" type="button" role="tab" aria-selected="true">Overview</button>
+          <button class="tab" data-tab="profiles" type="button" role="tab" aria-selected="false">Profiles</button>
+          <button class="tab" data-tab="capabilities" type="button" role="tab" aria-selected="false">Capabilities</button>
+          <button class="tab" data-tab="skills" type="button" role="tab" aria-selected="false">Skills</button>
+          <button class="tab" data-tab="events" type="button" role="tab" aria-selected="false">Activity</button>
+        </nav>
+
+        <!-- Overview -->
+        <section id="tab-overview" class="panel active" role="tabpanel">
+          <div class="panel-head page-title">
+            <div>
+              <h1>Overview</h1>
+              <p class="muted">Operator-evidenced capabilities across the Hermes fleet — profiles, gates, and live readiness.</p>
+            </div>
+          </div>
+
+          <div class="stat-grid" id="stat-grid" aria-label="Fleet metrics"></div>
+
+          <div class="card-grid" id="overview-cards"></div>
+
+          <div class="card">
+            <div class="card-h">
+              <h2>Capability distribution by profile</h2>
+            </div>
+            <div id="dist-chart" class="dist-chart" aria-live="polite"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <h2>Rollout / readiness</h2>
+            </div>
+            <div class="table-wrap ready-wrap">
+              <table class="ready-table" id="ready-table" aria-live="polite">
+                <thead>
+                  <tr>
+                    <th>Profile</th>
+                    <th>State</th>
+                    <th>Verified</th>
+                    <th>Evidence</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <h2>Recent activity</h2>
+            </div>
+            <ul id="overview-events" class="event-list"></ul>
+          </div>
+        </section>
+
+        <!-- Profiles -->
+        <section id="tab-profiles" class="panel" role="tabpanel">
+          <div class="panel-head">
+            <div>
+              <h1>Profiles</h1>
+              <p class="muted">Canonical Hermes profiles discovered under HERMES_HOME plus tracked labels.</p>
+            </div>
+          </div>
+          <div id="profile-list" class="profile-list"></div>
+        </section>
+
+        <!-- Capabilities -->
+        <section id="tab-capabilities" class="panel" role="tabpanel">
+          <div class="panel-head">
+            <div>
+              <h1>Capabilities</h1>
+              <p class="muted">Tools, skills, MCPs, plugins, platforms, and approval gates from one canonical source.</p>
+            </div>
+          </div>
+          <div class="filters">
+            <input id="cap-q" type="search" placeholder="Search capabilities" enterkeyhint="search" autocomplete="off" />
+            <select id="cap-profile" aria-label="Filter by profile"><option value="all">All profiles</option></select>
+            <select id="cap-class" aria-label="Filter by class">
+              <option value="all">All classes</option>
+              <option>MCP</option>
+              <option>Platform</option>
+              <option>Plugin</option>
+              <option>Toolset</option>
+              <option>Tool</option>
+              <option>SkillBundle</option>
+            </select>
+            <select id="cap-state" aria-label="Filter by state">
+              <option value="all">All states</option>
+              <option value="verified">Verified</option>
+              <option value="blocked">Blocked</option>
+              <option value="deactivated">Deactivated</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="cap-table" id="cap-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Profile</th>
+                  <th>Class</th>
+                  <th>Capability</th>
+                  <th class="hide-sm">MCP / detail</th>
+                  <th class="hide-md">Approval gate</th>
+                  <th>State</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="table-foot" id="cap-foot">0 shown</div>
+        </section>
+
+        <!-- Skills -->
+        <section id="tab-skills" class="panel" role="tabpanel">
+          <div class="panel-head">
+            <div>
+              <h1>Skills</h1>
+              <p class="muted">Skill inventory across profiles.</p>
+            </div>
+            <input id="skill-q" type="search" placeholder="Filter skills" autocomplete="off" />
+          </div>
+          <div id="skill-list" class="skill-list"></div>
+        </section>
+
+        <!-- Events -->
+        <section id="tab-events" class="panel" role="tabpanel">
+          <div class="panel-head">
+            <div>
+              <h1>Activity</h1>
+              <p class="muted">Scans, meta edits, capability state changes.</p>
+            </div>
+          </div>
+          <ul id="event-list" class="event-list big"></ul>
+        </section>
+      </main>
+    </div>
+
+    <!-- Install banner (iOS / Android hint) -->
+    <div id="install-banner" class="install-banner hide">
+      <div>
+        <strong>Add to Home Screen</strong>
+        <div class="muted small" id="install-hint">Install for a standalone app on your phone or tablet.</div>
+      </div>
+      <div class="row gap">
+        <button id="banner-install" class="btn primary" type="button">Install</button>
+        <button id="banner-dismiss" class="btn ghost" type="button">Not now</button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
+
+    <!-- Modal: edit profile meta -->
+    <dialog id="dlg-profile">
+      <form method="dialog" id="form-profile">
+        <h3>Edit profile label</h3>
+        <input type="hidden" name="id" />
+        <label>Display name<input name="display_name" required /></label>
+        <label>Group
+          <select name="group_name">
+            <option>FRIENDLIES</option>
+            <option>OWNED</option>
+            <option>SCRUTINY</option>
+            <option>LEGACY</option>
+          </select>
+        </label>
+        <label>Status note<textarea name="status_note" rows="3"></textarea></label>
+        <div class="row gap end">
+          <button type="button" class="btn ghost" data-close-dialog="dlg-profile">Cancel</button>
+          <button id="save-profile" class="btn primary" value="save" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-cap">
+      <form method="dialog" id="form-cap">
+        <h3>Capability gate</h3>
+        <input type="hidden" name="id" />
+        <div class="muted small" id="cap-dlg-title"></div>
+        <label>State
+          <select name="state">
+            <option value="verified">Verified</option>
+            <option value="blocked">Blocked</option>
+            <option value="deactivated">Deactivated</option>
+          </select>
+        </label>
+        <label>Approval gate<textarea name="approval_gate" rows="4"></textarea></label>
+        <label>Notes<textarea name="notes" rows="2"></textarea></label>
+        <label class="check"><input type="checkbox" name="enabled" /> Enabled</label>
+        <div class="row gap end">
+          <button type="button" class="btn ghost" data-close-dialog="dlg-cap">Cancel</button>
+          <button class="btn primary" value="save" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-add">
+      <form method="dialog" id="form-add">
+        <h3>Track a fleet label</h3>
+        <p class="muted small">Creates a sidebar label only — does not create a Hermes profile on disk.</p>
+        <label>ID <input name="id" placeholder="my-agent" required pattern="[a-z0-9_-]+" autocomplete="off" /></label>
+        <label>Display name <input name="display_name" placeholder="My Agent" required autocomplete="off" /></label>
+        <label>Group
+          <select name="group_name">
+            <option>FRIENDLIES</option>
+            <option selected>OWNED</option>
+            <option>SCRUTINY</option>
+            <option>LEGACY</option>
+          </select>
+        </label>
+        <label>Note <input name="status_note" placeholder="Security monitoring…" /></label>
+        <div class="row gap end">
+          <button type="button" class="btn ghost" data-close-dialog="dlg-add">Cancel</button>
+          <button class="btn primary" value="save" type="submit">Add</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+  <script src="app.js?v=7" defer></script>
+</body>
+</html>

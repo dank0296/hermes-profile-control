@@ -1,0 +1,5 @@
+name: profile-control
+version: 1.0.0
+description: "Live Hermes Profile Control PWA — fleet profiles, capabilities, MCPs, skills. Mobile installable."
+author: Hermes Community
+kind: standalone

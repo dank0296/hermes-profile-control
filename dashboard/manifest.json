@@ -1,0 +1,10 @@
+{
+  "name": "profile-control",
+  "label": "Profile Control",
+  "description": "Live mobile-friendly tracker for Hermes agent profiles, capabilities, MCPs, and skills.",
+  "icon": "Users",
+  "version": "1.0.0",
+  "tab": { "path": "/profile-control", "position": "after:profiles" },
+  "entry": "dist/index.js",
+  "api": "plugin_api.py"
+}
