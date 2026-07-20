@@ -12,7 +12,7 @@ Track profiles, capabilities, MCPs, platforms, plugins, and skills from one plac
 - **Profiles** — default home + named profiles under `HERMES_HOME/profiles/`
 - **Capabilities** — MCP servers, platforms, toolsets, plugins, skill bundles with editable approval gates / states
 - **Skills** — searchable cross-profile skill index
-- **Fleet labels** — sidebar groups (FRIENDLIES / OWNED / SCRUTINY / LEGACY) for operator personas
+- **Fleet labels** — sidebar groups (FRIENDLIES / OWNED / SCRUTINY / LEGACY) for optional tracked labels
 - **Dashboard plugin** — optional reverse-proxy mount on the Hermes dashboard (port 4860)
 - **PWA** — installable standalone shell for phone / tablet
 

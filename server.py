@@ -237,7 +237,7 @@ def seed_meta_if_empty(conn: sqlite3.Connection, inventory: dict) -> None:
     if n:
         return
     defaults = [
-        ("default", "Default", "OWNED", "Primary Hermes home (gateway)", 10, 1),
+        ("default", "Default", "OWNED", "Primary Hermes home", 10, 1),
         ("coding", "Coding", "OWNED", "Optional coding profile", 20, 1),
     ]
     # Keep room for fleet labels the user may add later

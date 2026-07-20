@@ -78,7 +78,7 @@
           <div class="panel-head page-title">
             <div>
               <h1>Overview</h1>
-              <p class="muted">Operator-evidenced capabilities across the Hermes fleet — profiles, gates, and live readiness.</p>
+              <p class="muted">Profiles, capability gates, and live readiness across your Hermes install.</p>
             </div>
           </div>
 
@@ -266,8 +266,8 @@
       <form method="dialog" id="form-add">
         <h3>Track a fleet label</h3>
         <p class="muted small">Creates a sidebar label only — does not create a Hermes profile on disk.</p>
-        <label>ID <input name="id" placeholder="my-agent" required pattern="[a-z0-9_-]+" autocomplete="off" /></label>
-        <label>Display name <input name="display_name" placeholder="My Agent" required autocomplete="off" /></label>
+        <label>ID <input name="id" placeholder="example-label" required pattern="[a-z0-9_-]+" autocomplete="off" /></label>
+        <label>Display name <input name="display_name" placeholder="Example label" required autocomplete="off" /></label>
         <label>Group
           <select name="group_name">
             <option>FRIENDLIES</option>
@@ -276,7 +276,7 @@
             <option>LEGACY</option>
           </select>
         </label>
-        <label>Note <input name="status_note" placeholder="Security monitoring…" /></label>
+        <label>Note <input name="status_note" placeholder="Optional note" /></label>
         <div class="row gap end">
           <button type="button" class="btn ghost" data-close-dialog="dlg-add">Cancel</button>
           <button class="btn primary" value="save" type="submit">Add</button>
